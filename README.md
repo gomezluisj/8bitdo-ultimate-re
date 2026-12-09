@@ -2,7 +2,7 @@
 
 Reverse engineering and open-source firmware patcher adding **Nintendo Switch 2 BLE `0x0553` shake-to-wake and direct Cycle-1 Classic BT + HID reconnect** to the **8BitDo Ultimate Bluetooth Controller (`80NA`, firmware `1.11`, YiChip YCM1310)**.
 
-> **Hardware validation:** `v22` has been built, verified byte-for-byte via XIP decrypted readback on real hardware (`main=111 beta=0`), and confirmed on Nintendo Switch 2 with immediate single-cycle wake-on-motion and stable Bluetooth connection.
+> **Hardware validation:** `v22` has been built, verified byte-for-byte via XIP decrypted readback on real hardware (`main=111 beta=0`), and independently confirmed on multiple Nintendo Switch 2 consoles (flashed from both **macOS** and **Windows 11 + WSL2 Ubuntu via USB/IP**, using Left and Right Joy-Con 2 BLE MACs) with single-cycle shake-to-wake and stable Bluetooth reconnection.
 
 ---
 
@@ -41,9 +41,13 @@ Reverse engineering and open-source firmware patcher adding **Nintendo Switch 2 
     ```
 - Controller already on official **`fw 1.11`** and paired in Switch mode (`Slot 0`).
 
+### 0. Download this repository
+- **Using Git:** `git clone https://github.com/gomezluisj/8bitdo-ultimate-re.git && cd 8bitdo-ultimate-re`
+- **Without Git:** Click the green **`<> Code`** button on GitHub → **`Download ZIP`**, extract the archive, open Terminal, and `cd` into the extracted folder before running the commands below.
+
 ### 1. Find your Joy-Con 2 (or Pro Controller 2) BLE MAC
 Put your Switch 2 to sleep (or disconnect one Joy-Con 2), press a button on your Joy-Con 2 / Pro Controller 2, and read its **public BLE MAC address (`AA:BB:CC:DD:EE:FF`)** using a platform that exposes real BLE MACs:
-- **Android:** **nRF Connect** shows the `AA:BB:CC:DD:EE:FF` MAC directly under the device name. *(Note: iOS and macOS CoreBluetooth hide real BLE MAC addresses behind random UUIDs, so nRF Connect on iOS will not show the MAC.)*
+- **Android:** **nRF Connect** shows the `AA:BB:CC:DD:EE:FF` MAC directly under the device name. *(Tip: if you live in an apartment/busy area with lots of BLE devices, open the filter and set **"Raw advertising data"** to `0x5305` / `5305` — Nintendo's `0x0553` Manufacturer ID in little-endian — to narrow the list straight down to your Joy-Con 2s. Note: iOS and macOS CoreBluetooth hide real BLE MAC addresses behind random UUIDs, so nRF Connect on iOS will not show the MAC.)*
 - **Linux:** run `bluetoothctl` → `scan on` (shows the real public BLE MAC).
 - **Windows:** **Bluetooth LE Explorer** (Microsoft Store) shows the real BLE MAC.
 
@@ -84,6 +88,7 @@ The flasher erases `0x20000` bytes at `0x01018000`, writes the `8cryptdo` encryp
 
 - **Controller not detected (`no 8BitDo Boot (VID 2dc8 PID 3208) device found`):**
   - Unplug USB, hold **`LB + RB`** firmly, and plug the cable back in (use a data-capable USB-C cable, not a charge-only cable).
+  - The controller can occasionally drop out of BOOT mode between commands (e.g., between `--backup` and flashing) — simply unplug and re-plug while holding **`LB + RB`** again.
   - Verify USB enumeration: `lsusb | grep -i 2dc8` (Linux) or `ioreg -p IOUSB -l | grep -i -E "8BitDo|3208"` (macOS).
   - On Linux, verify `/dev/hidraw*` permissions (`sudo` or `boot/99-8bitdo-boot.rules`). On macOS, check **System Settings → Privacy & Security → Input Monitoring** for your terminal app.
 - **`controller bootloader version does not report (main=111)`:**
