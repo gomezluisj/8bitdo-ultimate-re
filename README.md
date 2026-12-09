@@ -2,7 +2,19 @@
 
 Adds **Nintendo Switch 2 shake-to-wake** and automatic Bluetooth reconnection to the **original 8BitDo Ultimate Bluetooth Controller (`80NA`, firmware `1.11`)**.
 
-> **Tested on real hardware:** Verified on multiple Nintendo Switch 2 consoles (flashed from both **macOS** and **Windows 11 + WSL2 Ubuntu via USB/IP**, using both Left and Right Joy-Con 2 BLE addresses).
+> **Tested on real hardware:** Verified on multiple Nintendo Switch 2 consoles (flashed via CLI on **macOS** and **Windows 11 + WSL2 Ubuntu**, and via the **WebHID Browser Flasher** on **macOS Chrome**, using both Left and Right Joy-Con 2 BLE addresses).
+
+---
+
+## Easiest Way: WebHID Browser Flasher (Beta — No Terminal Required)
+
+Open **[https://gomezluisj.github.io/8bitdo-ultimate-re/](https://gomezluisj.github.io/8bitdo-ultimate-re/)** in **Google Chrome**, **Microsoft Edge**, or **Brave** (Safari and Firefox do not support WebHID):
+
+1. Find your Joy-Con 2 / Pro Controller 2 Bluetooth MAC address (see **Step 2** below).
+2. Unplug your 8BitDo controller, hold **`LB + RB`**, and plug in USB-C.
+3. Follow the 4 on-screen steps (**Connect & Identify → Read & Download Backup → Enter Wake MAC → Patch & Flash**). Everything runs 100% locally in your browser with the exact same byte-for-byte firmware verified by CI.
+
+> **Beta status:** End-to-end flashing and wake have been verified on **macOS Chrome**. **Windows Chrome/Edge** and **Linux Chrome** testing is welcome (start with Steps 1–2 *Connect & Backup*, which are 100% read-only; Linux users should install `boot/99-8bitdo-boot.rules` first). If you prefer the command line, use the CLI guide below.
 
 ---
 
@@ -34,7 +46,7 @@ Adds **Nintendo Switch 2 shake-to-wake** and automatic Bluetooth reconnection to
 
 ---
 
-## Step-by-Step Setup (4 Steps)
+## Step-by-Step Setup — Command Line (4 Steps)
 
 ### Step 1: Download this project & open Terminal in its folder
 - **Without Git:** Click the green **`<> Code`** button at the top of this page → **`Download ZIP`**, then unzip it.
@@ -51,7 +63,7 @@ Switch 2 only wakes from a Bluetooth address belonging to a Joy-Con 2 or Switch 
 1. Put your Switch 2 to sleep (or detach one Joy-Con 2).
 2. Press any button on that Joy-Con 2 / Pro Controller 2 and read its **Bluetooth MAC address** (`AA:BB:CC:DD:EE:FF`):
    - **Android (easiest):** Install **nRF Connect**, tap **Scan**, and look for your controller's MAC address (`AA:BB:CC:DD:EE:FF`).
-     - *Tip for busy areas/apartments:* Open the scanner filter → set **Raw advertising data** to `0x5305` (or `5305`) to filter out everything except your Joy-Con 2s.
+     - *Tip for busy areas/apartments:* Open the scanner filter → set **Company ID** to `0x0553` (or **Raw advertising data** to `5305`) to filter out everything except your Joy-Con 2s.
      - *Note:* **iPhone / iPad and macOS hide real Bluetooth MAC addresses**, so nRF Connect on iOS will not show the `AA:BB:CC:DD:EE:FF` address.
    - **Windows:** Open **Bluetooth LE Explorer** (free on Microsoft Store) to see the real MAC address.
    - **Linux:** Run `bluetoothctl`, then type `scan on`.
@@ -149,9 +161,11 @@ python3 build_v22.py -i backups/pre-flash-stock-v2.bin --wake-mac AA:BB:CC:DD:EE
 - [`thumb_asm.py`](thumb_asm.py) — Minimal ARM Thumb-1/2 encoder and single-pass assembler.
 - [`8cryptdo.py`](8cryptdo.py) — 8BitDo YiChip/GD32 firmware encryption/decryption tool (MIT License, AeroModes).
 - [`boot/`](boot/) — USB HID bootloader tools ([`boot_proto.h`](boot/boot_proto.h), [`boot_macos.c`](boot/boot_macos.c), [`boot_linux.c`](boot/boot_linux.c), [`flash-firmware.sh`](boot/flash-firmware.sh), [`99-8bitdo-boot.rules`](boot/99-8bitdo-boot.rules)).
+- [`web/`](web/) — Zero-dependency **WebHID browser flasher** (`index.html`, `app.js`, `boot_webhid.js`, `cryptdo.js`, auto-generated `patch_v22.js`, `gen_patch_js.py`, and `test_parity.mjs` bit-for-bit parity test).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Full technical specification of `v22` (memory map, hooks, BLE `0x0553` payload, state machine, hardware findings).
 - [`docs/research-log/`](docs/research-log/README.md) — Chronological reverse-engineering notes (`01`–`09`, Spanish).
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — Cross-platform CI (`ubuntu-latest` + `macos-latest`: `-Werror` C builds, `bash -n`, `--selftest`).
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — Cross-platform CI (`ubuntu-latest` + `macos-latest`: `-Werror` C builds, `bash -n`, `--selftest`, and Python/JS parity).
+- [`.github/workflows/pages.yml`](.github/workflows/pages.yml) — Automated GitHub Pages deployment for `web/`.
 - [`LICENSE`](LICENSE) — MIT License.
 
 ---
